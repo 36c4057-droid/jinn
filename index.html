@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사공진 | Cozy Pixel Room</title>
+    <style>
+        /* ==========================================================================
+           1. DESIGN SYSTEM (파스텔 & 픽셀 디자인 시스템)
+           ========================================================================== */
+        :root {
+            --sky-blue: #AEE2FF;      /* 메인 배경 하늘색 */
+            --pastel-pink: #FFC1CC;   /* 포인트 핑크 */
+            --pastel-orange: #FFD9B7; /* 노을빛 주황 */
+            --pastel-purple: #D0BFFF; /* 가구 포인트 */
+            --wood-light: #C4A484;    /* 가구 색상 */
+            --floor-color: #B9E9FF;   /* 방 바닥 색상 */
+            --wall-color: #E3F6FF;    /* 방 벽 색상 */
+            
+            --pixel-size: 4px;
+            --font-main: 'Nanum Gothic', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated; /* 픽셀 깨짐 방지 */
+        }
+
+        body {
+            background-color: var(--sky-blue);
+            font-family: var(--font-main);
+            color: #444;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 픽셀 느낌 테두리 공통 스타일 */
+        .pixel-border {
+            border: 4px solid #000;
+            box-shadow: 
+                inset -4px -4px 0px rgba(0,0,0,0.1),
+                4px 4px 0px rgba(0,0,0,0.1);
+            background: white;
+        }
+
+        /* ==========================================================================
+           2. INTRO AREA (타이핑 애니메이션 & 이름)
+           ========================================================================== */
+        .header {
+            width: 100%;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 4px 4px 0px var(--pastel-pink), 8px 8px 0px #000;
+            margin-bottom: 10px;
+        }
+
+        .typing-box {
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border: 3px solid #000;
+            display: inline-block;
+        }
+
+        .cursor {
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* ==========================================================================
+           3. COZY PIXEL ROOM (쿼터뷰 방 구성)
+           ========================================================================== */
+        .room-container {
+            position: relative;
+            width: 900px;
+            height: 600px;
+            background: var(--floor-color);
+            border: 8px solid #000;
+            margin-bottom: 50px;
+            overflow: hidden;
+            /* 위에서 아래로 보는 느낌을 위한 원근감 */
+            box-shadow: 0 20px 0px #87CEEB;
+        }
+
+        /* 벽면 처리 */
+        .room-wall {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            background: var(--wall-color);
+            border-bottom: 4px solid #000;
+        }
+
+        /* 유럽풍 큰 창문 */
+        .big-window {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 100px;
+            background: linear-gradient(to bottom, #FFD9B7, #FF823A);
+            border: 6px solid #4a3728;
+            display: flex;
+        }
+        .window-bar {
+            flex: 1;
+            border: 2px solid #4a3728;
+        }
+
+        /* 노을 햇살 레이 (방 전체에 대각선으로) */
+        .sunset-ray {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 1000px;
+            height: 1000px;
+            background: linear-gradient(135deg, rgba(255, 217, 183, 0.4) 0%, rgba(255, 126, 95, 0) 60%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* 야광별 스티커 */
+        .ceiling-stars {
+            position: absolute;
+            top: 5px;
+            width: 100%;
+            height: 40px;
+        }
+        .star {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #EAFFD0;
+            box-shadow: 0 0 10px #EAFFD0;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle { from { opacity: 0.3; } to { opacity: 1; } }
+
+        /* 가구들 배치 - 위에서 보는 쿼터뷰 스타일 */
+        .furniture {
+            position: absolute;
+            z-index: 2;
+        }
+
+        /* 1. 침대 */
+        .bed {
+            bottom: 40px;
+            right: 40px;
+            width: 160px;
+            height: 220px;
+            background: #fff;
+            border: 4px solid #000;
+        }
+        .pillow {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 40px;
+            background: var(--pastel-pink);
+            border: 3px solid #000;
+        }
+        .blanket {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 150px;
+            background: var(--pastel-purple);
+            border-top: 4px solid #000;
+        }
+
+        /* 2. 책상 (스네이크 게임 중인 PC) */
+        .desk {
+            top: 120px;
+            left: 40px;
+            width: 180px;
+            height: 80px;
+            background: var(--wood-light);
+            border: 4px solid #000;
+        }
+        .pc-monitor {
+            position: absolute;
+            top: -50px;
+            left: 40px;
+            width: 80px;
+            height: 60px;
+            background: #333;
+            border: 3px solid #000;
+        }
+        .pc-screen {
+            margin: 5px;
+            width: 64px;
+            height: 44px;
+            background: #000;
+            position: relative;
+        }
+        /* 스네이크 게임 표현 */
+        .snake {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #0f0;
+            top: 10px; left: 10px;
+            box-shadow: 4px 0 0 #0f0, 8px 0 0 #0f0, 8px 4px 0 #0f0, 8px 8px 0 #0f0;
+        }
+
+        /* 3. 토마토 스파게티 */
+        .spaghetti {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            width: 30px;
+            height: 15px;
+            background: #fff;
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+        .spaghetti::after {
+            content: '';
+            position: absolute;
+            top: -2px; left: 5px;
+            width: 16px; height: 8px;
+            background: #ff4d4d; /* 토마토 소스 */
+            border-radius: 50%;
+        }
+
+        /* 4. 그림 이젤 */
+        .easel {
+            bottom: 180px;
+            left: 50px;
+            width: 60px;
+            height: 80px;
+            background: #fff;
+            border: 3px solid #000;
+        }
+        .canvas-art {
+            margin: 5px;
+            width: 44px;
+            height: 64px;
+            background: linear-gradient(to top, #AEE2FF, #fff); /* 그림그리기 취미 */
+        }
+
+        /* 5. 야구 배트 */
+        .baseball-bat {
+            bottom: 50px;
+            left: 200px;
+            width: 10px;
+            height: 100px;
+            background: #F5F5DC;
+            border: 2px solid #000;
+            transform: rotate(15deg);
+        }
+
+        /* 6. 식물 (Cozy 포인트) */
+        .plant {
+            bottom: 160px;
+            right: 220px;
+            width: 40px;
+            height: 40px;
+            background: #228B22;
+            border-radius: 50% 50% 0 0;
+            border: 3px solid #000;
+        }
+        .pot {
+            position: absolute;
+            bottom: -20px;
+            left: 5px;
+            width: 30px;
+            height: 25px;
+            background: #CD853F;
+            border: 3px solid #000;
+        }
+
+        /* 벽 포스터/사진 */
+        .whale-poster {
+            position: absolute;
+            top: 20px;
+            left: 50px;
+            width: 50px;
+            height: 70px;
+            background: #0077be;
+            border: 3px solid #fff;
+            box-shadow: 2px 2px 0 #000;
+        }
+        .whale-poster::after {
+            content: '🐳'; font-size: 20px; text-align: center; display: block; margin-top: 15px;
+        }
+
+        .friend-photo {
+            position: absolute;
+            top: 40px;
+            right: 100px;
+            width: 40px;
+            height: 40px;
+            background: #ddd;
+            border: 2px solid #fff;
+            transform: rotate(-5deg);
+        }
+
+        /* 캐릭터 (사공진 님) */
+        .character-box {
+            position: absolute;
+            bottom: 250px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pixel-char {
+            width: 64px;
+            height: 96px;
+            position: relative;
+            animation: walk 1s infinite alternate;
+        }
+        .char-head {
+            width: 48px; height: 48px;
+            background: #FFE4C4;
+            border: 4px solid #000;
+            margin-left: 8px;
+            position: relative;
+        }
+        .char-hair {
+            position: absolute; top: -4px; left: -4px;
+            width: 56px; height: 20px;
+            background: #4A3728; border-bottom: 4px solid #000;
+        }
+        .char-eyes {
+            position: absolute; top: 20px; left: 10px;
+            width: 8px; height: 8px; background: #000;
+            box-shadow: 20px 0 0 #000;
+        }
+        .char-body {
+            width: 56px; height: 48px;
+            background: var(--pastel-pink);
+            border: 4px solid #000;
+            margin-top: -4px;
+            margin-left: 4px;
+        }
+
+        @keyframes walk { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        .speech-bubble {
+            background: #fff;
+            border: 3px solid #000;
+            padding: 10px 15px;
+            position: relative;
+            margin-bottom: 20px;
+            font-weight: bold;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px; left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 15px solid #fff;
+        }
+
+        /* ==========================================================================
+           4. DATA CARDS (상세 정보 섹션)
+           ========================================================================== */
+        .info-section {
+            width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding-bottom: 100px;
+        }
+
+        .card {
+            background: white;
+            border: 4px solid #000;
+            padding: 25px;
+            position: relative;
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            background: var(--pastel-orange);
+            display: inline-block;
+            padding: 5px 15px;
+            border: 2px solid #000;
+        }
+
+        /* 스킬바 */
+        .skill-item {
+            margin-bottom: 15px;
+        }
+        .skill-label { font-weight: bold; margin-bottom: 5px; display: block;}
+        .skill-bar-outer {
+            width: 100%;
+            height: 25px;
+            background: #eee;
+            border: 2px solid #000;
+        }
+        .skill-bar-inner {
+            height: 100%;
+            background: var(--pastel-purple);
+            width: 0;
+            transition: width 1s ease-out;
+        }
+
+        /* 관심사 그리드 */
+        .fav-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .fav-item {
+            border: 2px solid #000;
+            padding: 10px;
+            text-align: center;
+            background: var(--pastel-purple);
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 950px) {
+            .room-container, .info-section { width: 95%; }
+            .info-section { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>사공진</h1>
+        <div class="typing-box">
+            <span id="typing-text"></span><span class="cursor">|</span>
+        </div>
+    </header>
+
+    <section class="room-container">
+        <div class="room-wall">
+            <div class="whale-poster"></div>
+            <div class="friend-photo"></div>
+            <div class="big-window">
+                <div class="window-bar"></div>
+                <div class="window-bar"></div>
+            </div>
+        </div>
+
+        <div class="ceiling-stars" id="star-field"></div>
+        <div class="sunset-ray"></div>
+
+        <div class="furniture desk">
+            <div class="pc-monitor">
+                <div class="pc-screen">
+                    <div class="snake"></div>
+                </div>
+            </div>
+            <div class="spaghetti" title="토마토 스파게티"></div>
+        </div>
+
+        <div class="furniture easel">
+            <div class="canvas-art"></div>
+        </div>
+
+        <div class="furniture bed">
+            <div class="pillow"></div>
+            <div class="blanket"></div>
+        </div>
+
+        <div class="furniture plant">
+            <div class="pot"></div>
+        </div>
+
+        <div class="furniture baseball-bat"></div>
+
+        <div class="character-box">
+            <div class="speech-bubble" id="char-msg">안녕! 내 방에 온걸 환영해!</div>
+            <div class="pixel-char">
+                <div class="char-head">
+                    <div class="char-hair"></div>
+                    <div class="char-eyes"></div>
+                </div>
+                <div class="char-body"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="info-section">
+        <div class="card">
+            <h2>My Status</h2>
+            <p><strong>성격:</strong> 밝고 긍정적인 ✨</p>
+            <p><strong>취미:</strong> 중드 보기, 그림 그리기, 야구 ⚾</p>
+            <p><strong>좋아하는 것:</strong> 토마토 스파게티 🍝</p>
+            <p><strong>목표:</strong> 대학 가기 🎓</p>
+        </div>
+
+        <div class="card">
+            <h2>My Skills</h2>
+            <div class="skill-item">
+                <span class="skill-label">꼬치게임 실력 🍢</span>
+                <div class="skill-bar-outer"><div class="skill-bar-inner" style="width: 95%;"></div></div>
+            </div>
+            <div class="skill-item">
+                <span class="skill-label">스네이크게임 로직 이해 🐍</span>
+                <div class="skill-bar-outer"><div class="skill-bar-inner" style="width: 85%;"></div></div>
+            </div>
+            <div class="skill-item">
+                <span class="skill-label">그림 그리기 🎨</span>
+                <div class="skill-bar-outer"><div class="skill-bar-inner" style="width: 70%;"></div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>My Favorites</h2>
+            <div class="fav-grid">
+                <div class="fav-item">📺 중국드라마</div>
+                <div class="fav-item">🐍 스네이크게임</div>
+                <div class="fav-item">🍅 토마토파스타</div>
+                <div class="fav-item">✨ 밝은 에너지</div>
+            </div>
+        </div>
+
+        <div class="card" style="display: flex; align-items: center; justify-content: center; text-align: center;">
+            <p>"사공이 성이고 이름이 진입니다.<br>언제나 밝은 사공진의 공간입니다."</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>Made with AI & My Imagination | 2024 Sagong Jin Portfolio</p>
+    </footer>
+
+    <script>
+        // 1. 타이핑 애니메이션
+        const typingText = "사공이 성이고 이름이 진입니다";
+        const textElement = document.getElementById('typing-text');
+        let index = 0;
+
+        function type() {
+            if (index < typingText.length) {
+                textElement.textContent += typingText.charAt(index);
+                index++;
+                setTimeout(type, 150);
+            }
+        }
+
+        // 2. 야광별 무작위 배치
+        function createStars() {
+            const field = document.getElementById('star-field');
+            for (let i = 0; i < 15; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 40 + 'px';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                field.appendChild(star);
+            }
+        }
+
+        // 3. 캐릭터 메시지 변경 인터랙션
+        const messages = [
+            "중국 드라마는 봐도 봐도 재밌어!",
+            "오늘 저녁은 토마토 스파게티 어때?",
+            "야구 보러 가고 싶다!",
+            "대학 가서 더 넓은 세상을 보고 싶어.",
+            "스네이크 게임 최고 기록 도전 중!",
+            "내 성은 사공, 이름은 진이야!"
+        ];
+        
+        setInterval(() => {
+            const msgElement = document.getElementById('char-msg');
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            msgElement.textContent = randomMsg;
+        }, 4000);
+
+        // 초기화
+        window.onload = () => {
+            type();
+            createStars();
+        };
+
+        // 스크롤 시 스킬바 채우기 효과
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bars = entry.target.querySelectorAll('.skill-bar-inner');
+                    bars.forEach(bar => {
+                        const targetWidth = bar.style.width;
+                        bar.style.width = '0';
+                        setTimeout(() => { bar.style.width = targetWidth; }, 100);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.card').forEach(card => observer.observe(card));
+    </script>
+</body>
+</html>
